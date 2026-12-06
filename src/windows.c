@@ -1295,13 +1295,19 @@ associated with WINDOW. Possible keys in the alist are `min-height',
     hints = &VWIN(win)->hints;
     flags = hints->flags;
 
+    // clamp down:
+    int max_w = MIN(hints->max_width, 65535);
+    int max_h = MIN(hints->max_height, 65535);
+
     /* Some sanity checking */
-    if ((flags & PMinSize) 
+    if ((flags & PMinSize)
 	&& (hints->min_width < 0 || hints->min_height < 0))
 	flags &= ~PMinSize;
+#if 0
     if ((flags & PMaxSize)
 	&& (hints->max_width <= 0 || hints->max_height <= 0))
 	flags &= ~PMaxSize;
+#endif
     if ((flags & PResizeInc)
 	&& (hints->width_inc <= 0 || hints->width_inc <= 0))
 	flags &= ~PResizeInc;
@@ -1316,9 +1322,9 @@ associated with WINDOW. Possible keys in the alist are `min-height',
     }
     if (flags & PMaxSize)
     {
-	ret = Fcons (Fcons (Qmax_width, rep_MAKE_INT(hints->max_width)),
+	ret = Fcons (Fcons (Qmax_width, rep_MAKE_INT(max_w)),
 		     Fcons (Fcons (Qmax_height,
-				   rep_MAKE_INT(hints->max_height)), ret));
+				   rep_MAKE_INT(max_h)), ret));
     }
     if (flags & PResizeInc)
     {
